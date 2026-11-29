@@ -1,0 +1,283 @@
+Spring Boot Fundamentals
+Concept	Definition
+Spring	Java framework used to develop enterprise applications.
+Spring Boot	Extension of Spring that simplifies application development through auto-configuration and starter dependencies.
+Spring Framework	Provides features like Dependency Injection, IoC, MVC and transaction management.
+Spring Initializr	Tool used to generate Spring Boot project structure and dependencies.
+Maven	Build automation and dependency management tool.
+Microservices	Architecture where an application is divided into small, independently deployable services.
+REST API	Allows applications to communicate using HTTP methods.
+Embedded Server	Spring Boot includes servers like Tomcat, so a separate server installation is usually unnecessary.
+
+2. Important Spring Boot Annotations
+These are extremely important for viva.
+Annotation	Purpose
+@SpringBootApplication	Main annotation that enables Spring Boot configuration and component scanning.
+@RestController	Defines a REST controller that returns data directly, usually as JSON.
+@Controller	Defines an MVC controller, commonly used for returning views.
+@Service	Marks a class as a service/business logic component.
+@Repository	Marks a class/interface as a database access component.
+@Component	Generic Spring-managed component.
+@Entity	Marks a Java class as a database entity.
+@Table	Specifies the database table name.
+@Id	Specifies the primary key.
+@Column	Maps a Java field to a database column.
+@Autowired	Injects dependencies automatically.
+@GetMapping	Handles HTTP GET requests.
+@PostMapping	Handles HTTP POST requests.
+@PutMapping	Handles HTTP PUT requests.
+@DeleteMapping	Handles HTTP DELETE requests.
+@RequestBody	Converts incoming JSON into a Java object.
+@PathVariable	Extracts values from the URL path.
+@RequestParam	Extracts query parameters from the URL.
+@RequestMapping	Maps HTTP requests to a controller or method.
+
+Layer	Responsibility
+Model	Defines entity attributes and database structure.
+Controller	Receives API requests and returns responses.
+Service	Contains business logic and processes requests.
+Repository	Communicates with the database.
+Database	Stores persistent records.
+
+CRUD Operations
+CRUD stands for Create, Read, Update and Delete.
+Operation	HTTP method	Spring annotation	JPA method
+Create	POST	@PostMapping	save()
+Read all	GET	@GetMapping	findAll()
+Read one	GET	@GetMapping	findById()
+Update	PUT	@PutMapping	save()
+Delete one	DELETE	@DeleteMapping	deleteById()
+Delete all	DELETE	@DeleteMapping	deleteAll()
+
+JPA and Hibernate
+Concept	Definition
+JPA	Java Persistence API; a specification for managing relational database data using Java objects.
+Hibernate	ORM framework and popular implementation of JPA.
+ORM	Object Relational Mapping; maps Java objects to database tables.
+Spring Data JPA	Simplifies database access by providing repository interfaces.
+Entity	Java class mapped to a database table.
+Primary Key	Unique identifier for each database record.
+Persistence	Storing and retrieving data from a database.
+JPQL	Java Persistence Query Language; queries entity objects rather than directly querying tables.
+
+JPA vs Hibernate vs Spring Data JPA
+- JPA = Specification.
+- Hibernate = Implementation of JPA.
+- Spring Data JPA = Simplifies repository and database operations.
+
+Dependency Injection (DI) and IoC
+IoC – Inversion of Control
+
+The control of creating and managing objects is transferred from the programmer to the Spring container.
+
+DI – Dependency Injection
+
+Spring provides the required objects (dependencies) to a class instead of the class creating them manually.
+
+Types of Dependency Injection
+1. Constructor Injection – Dependencies are provided through constructors.
+2. Setter Injection – Dependencies are provided through setter methods.
+3. Field Injection – Dependencies are injected directly into fields using @Autowired.
+Preferred: Constructor injection.
+8. REST API Concepts
+Concept	Meaning
+REST	Representational State Transfer.
+API	Application Programming Interface.
+Endpoint	URL through which an API can be accessed.
+HTTP	Protocol used for communication between client and server.
+JSON	Lightweight format used to exchange data.
+Request	Data sent by the client to the server.
+Response	Data returned by the server.
+HTTP Header	Contains metadata such as Content-Type.
+HTTP Body	Contains request or response data.
+
+HTTP methods
+- GET – Retrieve data.
+- POST – Create data.
+- PUT – Replace/update a resource.
+- PATCH – Partially update a resource.
+- DELETE – Delete a resource.
+Important HTTP status codes
+Code	Meaning
+200	OK – Request successful.
+201	Created – Resource created successfully.
+204	No Content – Successful request without response body.
+400	Bad Request – Invalid request.
+401	Unauthorized – Authentication required or invalid.
+403	Forbidden – Access denied.
+404	Not Found – Resource does not exist.
+405	Method Not Allowed.
+409	Conflict – Resource conflict.
+500	Internal Server Error.
+
+9. Important Request Annotations
+@RequestBody
+Converts JSON request data into a Java object.
+
+Example:
+@PostMapping("/createBook")
+public Book createBook(@RequestBody Book book) {
+    return bookService.create(book);
+}
+
+
+JSON:
+{
+  "id": "B101",
+  "author": "Rana",
+  "publisher": "Rupa"
+}
+
+
+@PathVariable
+Extracts a variable from the URL.
+@GetMapping("/get/{bookID}")
+public Book getBook(@PathVariable String bookID) {
+    return bookService.getBook(bookID);
+}
+
+
+URL:
+http://localhost:8090/get/B101
+
+
+Here, B101 is the path variable.
+@RequestParam
+Extracts a query parameter.
+@GetMapping("/search")
+public String search(@RequestParam String name) {
+    return name;
+}
+
+
+URL:
+http://localhost:8090/search?name=Rana
+
+
+Important properties
+Property	Purpose
+spring.datasource.url	Database URL.
+spring.datasource.username	Database username.
+spring.datasource.password	Database password.
+spring.datasource.driver-class-name	JDBC driver.
+spring.jpa.hibernate.ddl-auto	Controls automatic schema generation/update.
+spring.jpa.show-sql	Displays SQL queries in console.
+server.port	Sets application port.
+
+11. Entity and Java Class Concepts
+Concept	Meaning
+Constructor	Initializes an object.
+Default Constructor	Constructor without parameters.
+Parameterized Constructor	Constructor accepting parameters.
+Getter	Retrieves a private field's value.
+Setter	Modifies a private field's value.
+Encapsulation	Keeping fields private and accessing them through methods.
+Data Type	Defines the type of data stored in a variable.
+Primary Key	Uniquely identifies a database row.
+
+Why do we need a default constructor?
+JPA requires a public or protected no-argument constructor to instantiate entity objects.
+Why do we use getters and setters?
+They provide controlled access to private attributes and help frameworks access object properties.
+Why use @Column?
+It maps an entity field to a database column. It is optional for ordinary fields because JPA maps them by default.
+12. Database and JDBC Concepts
+Concept	Definition
+JDBC	Java Database Connectivity; API used by Java to communicate with databases.
+SQL	Structured Query Language.
+MySQL	Relational database management system.
+MariaDB	Relational database management system compatible with MySQL in many areas.
+Database	Organized collection of data.
+Table	Collection of rows and columns.
+Row	Individual record.
+Column	Attribute or field.
+Primary Key	Uniquely identifies a row.
+Foreign Key	References a primary or unique key in another table.
+
+CRUD equivalent in SQL
+CRUD	SQL
+Create	INSERT
+Read	SELECT
+Update	UPDATE
+Delete	DELETE
+
+13. Maven Concepts
+Concept	Definition
+Maven	Build and dependency management tool.
+pom.xml	Project Object Model file containing dependencies and build configuration.
+Dependency	External library required by the application.
+Maven Central	Repository for downloading dependencies.
+mvn clean	Removes previously generated build files.
+mvn install	Builds the project and installs the artifact in the local Maven repository.
+mvn spring-boot:run	Runs the Spring Boot application using the Maven plugin.
+
+Important Spring Boot dependencies
+Dependency	Purpose
+Spring Web	Build REST APIs.
+Spring Data JPA	Database interaction using JPA repositories.
+MySQL Driver	Connect Spring Boot to MySQL.
+MariaDB Driver	Connect Spring Boot to MariaDB.
+Lombok	Reduces boilerplate code.
+Spring Boot DevTools	Provides development-time conveniences such as automatic restart.
+
+14. request.http Concepts
+request.http is a file used to send HTTP requests directly from IntelliJ IDEA or compatible IDEs.
+
+Example:
+### CREATE BOOK
+POST http://localhost:8090/createBook
+Content-Type: application/json
+
+{
+  "id": "B101",
+  "author": "Rana",
+  "publisher": "Rupa"
+}
+
+
+Important elements:
+- POST – HTTP method.
+- localhost – Local machine.
+- 8090 – Server port.
+- /createBook – API endpoint.
+- Content-Type – Specifies request body format.
+- application/json – JSON format.
+- JSON body – Data sent to the API.
+15. Common Viva Questions and Answers
+These are important questions to prepare before your practical.
+Question	Short answer
+What is Spring Boot?	A framework that simplifies Spring application development.
+What is CRUD?	Create, Read, Update and Delete.
+What is REST API?	An interface that allows communication over HTTP.
+What is JPA?	A Java specification for persistence and ORM.
+What is Hibernate?	An implementation of JPA.
+What is ORM?	Mapping Java objects to relational database tables.
+What is an Entity?	A Java class mapped to a database table.
+What is @Id?	Marks the primary key.
+What is @Entity?	Marks a class as a JPA entity.
+What is @RestController?	Defines a REST API controller.
+What is @Service?	Marks the business logic layer.
+What is @Repository?	Marks the data access layer.
+What is @Autowired?	Injects dependencies managed by Spring.
+What is Dependency Injection?	Providing required objects to a class.
+What is IoC?	Spring manages object creation and dependencies.
+What is JpaRepository?	Interface providing built-in database CRUD methods.
+What is findAll()?	Retrieves all records.
+What is findById()?	Retrieves a record by primary key.
+What is save()?	Inserts or updates an entity.
+What is deleteById()?	Deletes a record by ID.
+What is @RequestBody?	Converts JSON request body into a Java object.
+What is @PathVariable?	Extracts a value from the URL path.
+What is @GetMapping?	Maps GET requests.
+What is @PostMapping?	Maps POST requests.
+What is @PutMapping?	Maps PUT requests.
+What is @DeleteMapping?	Maps DELETE requests.
+What is application.properties?	Configuration file for the Spring Boot application.
+What is pom.xml?	Maven project configuration file.
+What is an embedded Tomcat?	A server bundled with Spring Boot.
+What is JSON?	Lightweight data exchange format.
+Why use constructor injection?	It makes dependencies explicit and supports immutable fields.
+What is ddl-auto=update?	Automatically updates the database schema based on entities.
+What is a primary key?	A unique identifier for each database record.
+What is @Table?	Specifies the database table mapping.
+What is @Column?	Specifies a database column mapping.
