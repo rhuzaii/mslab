@@ -1,0 +1,70 @@
+pod_nw.yaml
+
+
+kind: Pod
+apiVersion: v1
+metadata:
+  name: testpod
+spec:
+  containers:
+    - name: c00
+      image: registry.lab.elarisystems.com/default/ubuntu
+      command: ["/bin/bash", "-c", "while true; do echo Hello; sleep 5; done"]
+
+    - name: c01
+      image: registry.lab.elarisystems.com/default/httpd
+      ports:
+        - containerPort: 80
+
+
+Step 1 — Create the Pod
+oc apply --namespace ms99cs001 -f pod_nw.yaml
+
+
+Step 2 — Check both containers
+oc get pods --namespace ms99cs001
+
+
+
+Step 3 — Enter the Ubuntu container
+oc exec --namespace ms99cs001 testpod -it -c c00 -- /bin/bash
+
+
+Step 4 — Install curl
+
+Inside the Ubuntu container:
+apt update
+apt install curl
+
+
+Step 5 — Communicate with Apache
+curl localhost:80
+
+Expected: You should receive an HTTP response containing the Apache web page.
+
+Why does this work? Both containers belong to the same Pod and share its network namespace. Therefore, Ubuntu can access Apache through localhost on port 80.
+
+
+Step 6 — Exit
+exit
+
+
+Step 7 — Display the Ubuntu container logs
+oc logs testpod -c c00 --namespace ms99cs001
+
+
+Expected output will contain repeated entries:
+Hello
+Hello
+Hello
+Hello
+
+
+Step 8 — Delete the Pod
+oc delete pod testpod --namespace ms99cs001
+
+oc get pods --namespace ms99cs001
+
+
+
+
