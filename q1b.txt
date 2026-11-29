@@ -1,0 +1,101 @@
+1. Log in to the Web Console
+1. Open https://console-openshift-console.apps.lab.elarisystems.com
+2. 3. 4. If your browser shows a certificate warning, tell your instructor.
+Click the Google login option.
+Sign in with your MSRIT college email. Personal Gmail accounts will not work.
+2. Download the oc CLI
+1. In the console, click the ? icon (top right) and choose Command line tools.
+2. Download the oc build for your operating system (Linux, Mac or Windows).
+3. Extract it and place oc somewhere in your PATH:
+• Linux/Mac: tar xzf oc.tar then sudo mv oc /usr/local/bin/
+• Windows: unzip and add the folder to your PATH.
+Check that it works:
+oc version --client
+
+
+Log in from the Terminal
+oc login --web https://api.lab.elarisystems.com:6443
+A browser tab opens. Choose Google, sign in, then return to the terminal. Verify with:
+oc whoami
+Create Your Project (Namespace)
+oc new-project ms23cs228
+
+nano dep.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: ms99cs001-nginx-deployment
+  namespace: ms99cs001
+  labels:
+    app: ms99cs001-nginx
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: ms99cs001-nginx
+
+  template:
+    metadata:
+      labels:
+        app: ms99cs001-nginx
+
+    spec:
+      containers:
+        - name: nginx
+          image: registry.lab.elarisystems.com/default/nginx
+          ports:
+            - containerPort: 80
+
+
+oc apply -f dep.yaml
+oc get pods --namespace=ms99cs001
+Useful additional commands:
+oc get deployments -n ms99cs001
+oc get replicasets -n ms99cs001
+oc get pods -o wide -n ms99cs001
+
+Create the Service using an imperative command
+oc expose deployment ms99cs001-nginx-deployment --name=ms99cs001-nginx-service --port=80 -n ms99cs001
+
+Verify the Service
+oc get svc -n ms99cs001
+
+You can also inspect it:
+oc describe svc ms99cs001-nginx-service -n ms99cs001
+
+Expose the Service outside the cluster
+oc expose service ms99cs001-nginx-service --name=ms99cs001-nginx-route -n ms99cs001
+
+Get the Route URL
+oc get route -n ms99cs001
+
+Open the URL in your browser:
+or curl
+curl http://ms99cs001-nginx-route-ms99cs001.apps.lab.elarisystems.com
+
+
+
+# 1. Create project
+oc new-project ms99cs001
+
+# 2. Apply deployment YAML
+oc apply -f dep.yaml
+
+# 3. Check pods
+oc get pods --namespace=ms99cs001
+
+# 4. Create service
+oc expose deployment ms99cs001-nginx-deployment --name=ms99cs001-nginx-service --port=80 -n ms99cs001
+
+# 5. Create route
+oc expose service ms99cs001-nginx-service --name=ms99cs001-nginx-route -n ms99cs001
+
+# 6. Get route URL
+oc get route -n ms99cs001
+
+# 7. Test application
+curl http://ms99cs001-nginx-route-ms99cs001.apps.lab.elarisystems.com
