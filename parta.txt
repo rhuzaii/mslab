@@ -1,0 +1,553 @@
+controller - BookController.java
+
+package com.example.BookCrud.controller;
+
+import com.example.BookCrud.model.Book;
+import com.example.BookCrud.services.BookService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+public class BookController {
+    private final BookService bookService;
+
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
+    }
+
+    @GetMapping("/getAllBooks")
+    public List<Book> getAllBooks() {
+        return bookService.getAllBooks();
+    }
+
+    @GetMapping("/get/{bookID}")
+    public Book getBook(@PathVariable String bookID) {
+        return bookService.getBook(bookID);
+    }
+
+    @PostMapping("/createBook")
+    public Book createBook(@RequestBody Book book) {
+        return bookService.create(book);
+    }
+
+    @DeleteMapping("/deleteBook/{bookId}")
+    public String deleteBook(@PathVariable String bookId) {
+        bookService.delete(bookId);
+        return "Book Deleted";
+    }
+
+    @PutMapping("/updateBook/{bookId}")
+    public Book updateBook(@RequestBody Book book, @PathVariable String bookId) {
+        return bookService.update(book, bookId);
+    }
+
+    @DeleteMapping("/deleteAll")
+    public String deleteBooks() {
+        bookService.deleteAll();
+        return "All Books data deleted";
+    }
+}
+
+model - Book.java
+
+package com.example.BookCrud.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table
+public class Book {
+    @Id
+    private String id;
+    @Column
+    private String author;
+    @Column
+    private String publisher;
+    public Book()
+    {
+
+    }
+    public Book(String string, String string2, String string3) {
+        id=string;
+        author=string2;
+        publisher=string3;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    public String getPublisher() {
+        return publisher;
+    }
+
+    public void setPublisher(String publisher) {
+        this.publisher = publisher;
+    }
+}
+
+repository - BookRepository.java 
+
+package com.example.BookCrud.repository;
+
+import com.example.BookCrud.model.Book;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface BookRepository extends JpaRepository<Book, String> {
+}
+
+Service - BookService.java
+
+package com.example.BookCrud.services;
+
+import com.example.BookCrud.model.Book;
+import com.example.BookCrud.repository.BookRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class BookService {
+
+    private final BookRepository bookRepository;
+
+    public BookService(BookRepository bookRepository) {
+        this.bookRepository = bookRepository;
+    }
+
+    public List<Book> getAllBooks() {
+        return bookRepository.findAll();
+    }
+
+    public Book getBook(String bookID) {
+        return bookRepository.findById(bookID).orElse(null);
+    }
+
+
+    public Book create(Book book) {
+        return bookRepository.save(book);
+    }
+
+    public void delete(String bookId) {
+        bookRepository.deleteById(bookId);
+    }
+
+    public Book update(Book book, String bookId) {
+        Book book1 = bookRepository.findById(bookId).get();
+        book1.setAuthor(book.getAuthor());
+        book1.setPublisher(book.getPublisher());
+        bookRepository.save(book1);
+        return book1;
+    }
+
+    public void deleteAll() {
+        bookRepository.deleteAll();
+    }
+}
+
+request.http 
+
+### 1. CREATE BOOK
+POST http://localhost:8090/createBook
+Content-Type: application/json
+
+{
+  "id": "B101",
+  "author": "Chetan Bhagat",
+  "publisher": "Rupa"
+}
+
+### 2. GET ALL BOOKS
+GET http://localhost:8090/getAllBooks
+
+### 3. GET BOOK BY ID
+GET http://localhost:8090/get/B101
+
+### 4. UPDATE BOOK
+PUT http://localhost:8090/updateBook/B101
+Content-Type: application/json
+
+{
+  "id": "B101",
+  "author": "Updated Author",
+  "publisher": "Updated Publisher"
+}
+
+### 5. DELETE BOOK
+DELETE http://localhost:8090/deleteBook/B101
+
+### 6. DELETE ALL BOOKS
+DELETE http://localhost:8090/deleteAll
+
+
+application.properties
+
+# Application Name & Port Configuration
+spring.application.name=mybookdb
+server.port=8090
+
+# Database Connection Settings (XAMPP default username is root with an empty password)
+spring.datasource.url=jdbc:mysql://localhost:3306/bookdb?useSSL=false&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# Hibernate Settings
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+
+# HikariCP Connection Pool Logging
+logging.level.com.zaxxer.hikari=DEBUG
+
+
+pom.xml
+
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.1.2</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.example</groupId>
+	<artifactId>BookCrud</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>BookCrud</name>
+	<description>Demo project for Spring Boot</description>
+	<properties>
+		<java.version>17</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+
+
+Step wise instruction for database connectivity 
+
+http://localhost/phpmyadmin
+
+Stop Native MySQL and Start XAMPP MariaDB
+
+check if xammp exist 
+ls /opt/lampp
+
+
+# Start XAMPP
+sudo /opt/lampp/lampp start
+# Check status
+sudo /opt/lampp/lampp status
+# If native MySQL is causing a conflict:
+sudo systemctl stop mysql
+# Start XAMPP MariaDB
+sudo /opt/lampp/lampp startmysql
+# Check status again
+sudo /opt/lampp/lampp status
+
+
+sudo /opt/lampp/lampp start
+/opt/lampp/bin/mysql -u root -p
+
+CREATE DATABASE bookdb;
+SHOW DATABASE;
+SHOW TABLES;
+DROP TABLE book;
+SELECT * FROM book;
+exit
+
+CRUD conversion checklist
+USE THIS WHENEVER A NEW ENTITY IS GIVEN
+
+1. Model – Entity definition
+- Change class name.
+- Change attributes and their data types.
+- Change constructor.
+- Generate getters and setters.
+- Keep @Entity, @Table, @Id, @Column.
+
+2. Repository – Database connection
+- Change entity name.
+- Change ID data type.
+public interface StudentRepository
+    extends JpaRepository<Student, String> {
+}
+
+
+
+3. Service – Business logic
+- Change repository name.
+- Change entity name.
+- Change method return types.
+- Change attributes in update method.
+- Keep findAll(), findById(), save(), deleteById(), deleteAll().
+
+4. Controller – REST APIs
+- Change entity name.
+- Change service name.
+- Change endpoint names.
+- Change method parameters and return types.
+- Keep @RestController, @GetMapping, @PostMapping, @PutMapping, @DeleteMapping.
+
+5. request.http – API testing
+- Change URL endpoints.
+- Change JSON attribute names.
+- Change sample IDs and values.
+- Keep the HTTP methods and request structure.
+
+
+package com.example.EmployeeCrud.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table
+public class Employee {
+
+    @Id
+    private String id;
+
+    @Column
+    private String name;
+
+    @Column
+    private double salary;
+
+    public Employee() {
+
+    }
+
+    public Employee(String id, String name, double salary) {
+        this.id = id;
+        this.name = name;
+        this.salary = salary;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public double getSalary() {
+        return salary;
+    }
+
+    public void setSalary(double salary) {
+        this.salary = salary;
+    }
+}
+
+package com.example.EmployeeCrud.repository;
+
+import com.example.EmployeeCrud.model.Employee;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface EmployeeRepository
+        extends JpaRepository<Employee, String> {
+
+}
+
+package com.example.EmployeeCrud.services;
+
+import com.example.EmployeeCrud.model.Employee;
+import com.example.EmployeeCrud.repository.EmployeeRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class EmployeeService {
+
+    private final EmployeeRepository employeeRepository;
+
+    public EmployeeService(EmployeeRepository employeeRepository) {
+        this.employeeRepository = employeeRepository;
+    }
+
+    public List<Employee> getAllEmployees() {
+        return employeeRepository.findAll();
+    }
+
+    public Employee getEmployee(String employeeID) {
+        return employeeRepository.findById(employeeID).orElse(null);
+    }
+
+    public Employee create(Employee employee) {
+        return employeeRepository.save(employee);
+    }
+
+    public void delete(String employeeId) {
+        employeeRepository.deleteById(employeeId);
+    }
+
+    public Employee update(Employee employee, String employeeId) {
+
+        Employee employee1 = employeeRepository.findById(employeeId).get();
+
+        employee1.setName(employee.getName());
+        employee1.setSalary(employee.getSalary());
+
+        employeeRepository.save(employee1);
+
+        return employee1;
+    }
+
+    public void deleteAll() {
+        employeeRepository.deleteAll();
+    }
+}
+
+package com.example.EmployeeCrud.controller;
+
+import com.example.EmployeeCrud.model.Employee;
+import com.example.EmployeeCrud.services.EmployeeService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+public class EmployeeController {
+
+    private final EmployeeService employeeService;
+
+    public EmployeeController(EmployeeService employeeService) {
+        this.employeeService = employeeService;
+    }
+
+    @GetMapping("/getAllEmployees")
+    public List<Employee> getAllEmployees() {
+        return employeeService.getAllEmployees();
+    }
+
+    @GetMapping("/get/{employeeID}")
+    public Employee getEmployee(@PathVariable String employeeID) {
+        return employeeService.getEmployee(employeeID);
+    }
+
+    @PostMapping("/createEmployee")
+    public Employee createEmployee(@RequestBody Employee employee) {
+        return employeeService.create(employee);
+    }
+
+    @DeleteMapping("/deleteEmployee/{employeeId}")
+    public String deleteEmployee(@PathVariable String employeeId) {
+        employeeService.delete(employeeId);
+        return "Employee Deleted";
+    }
+
+    @PutMapping("/updateEmployee/{employeeId}")
+    public Employee updateEmployee(
+            @RequestBody Employee employee,
+            @PathVariable String employeeId) {
+
+        return employeeService.update(employee, employeeId);
+    }
+
+    @DeleteMapping("/deleteAll")
+    public String deleteEmployees() {
+        employeeService.deleteAll();
+        return "All Employees data deleted";
+    }
+}
+
+### 1. CREATE EMPLOYEE
+POST http://localhost:8090/createEmployee
+Content-Type: application/json
+
+{
+  "id": "E101",
+  "name": "Rahul",
+  "salary": 50000
+}
+
+### 2. GET ALL EMPLOYEES
+GET http://localhost:8090/getAllEmployees
+
+### 3. GET EMPLOYEE BY ID
+GET http://localhost:8090/get/E101
+
+### 4. UPDATE EMPLOYEE
+PUT http://localhost:8090/updateEmployee/E101
+Content-Type: application/json
+
+{
+  "id": "E101",
+  "name": "Updated Rahul",
+  "salary": 65000
+}
+
+### 5. DELETE EMPLOYEE
+DELETE http://localhost:8090/deleteEmployee/E101
+
+### 6. DELETE ALL EMPLOYEES
+DELETE http://localhost:8090/deleteAll
