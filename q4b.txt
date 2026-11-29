@@ -1,0 +1,43 @@
+dep_ubuntu_pod1.yaml
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ubuntu
+  namespace: ms99cs001
+  labels:
+    app: ubuntu
+spec:
+  containers:
+    - name: ubuntu
+      image: registry.lab.elarisystems.com/default/ubuntu
+      command: ["/bin/bash"]
+      args: ["-c", "echo YOUR_NAME"]
+  restartPolicy: Never
+
+
+
+Step 1: Create the Pod
+oc apply -f dep_ubuntu_pod1.yaml
+
+
+Step 2: Check Pod status
+oc get pods --namespace=ms99cs001
+
+
+Step 3: Display the output
+oc logs ubuntu --namespace=ms99cs001
+
+
+Expected output:
+YOUR_NAME
+
+
+Step 4: Delete the Pod
+oc delete pod ubuntu --namespace=ms99cs001
+
+
+Step 5: Verify deletion
+oc get pods --namespace=ms99cs001
+
