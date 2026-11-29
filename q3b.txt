@@ -1,0 +1,26 @@
+Step 1 – Create three Pods
+Pod 1
+oc run ms99cs001-nginx1 --image=registry.lab.elarisystems.com/default/nginx --restart=Never --labels=app=ms99cs001-v1 --namespace=ms99cs001
+
+
+Pod 2
+oc run ms99cs001-nginx2 --image=registry.lab.elarisystems.com/default/nginx --restart=Never --labels=app=ms99cs001-v1 --namespace=ms99cs001
+
+
+Pod 3
+oc run ms99cs001-nginx3 --image=registry.lab.elarisystems.com/default/nginx --restart=Never --labels=app=ms99cs001-v1 --namespace=ms99cs001
+
+Step 2 – Show all Pod labels
+oc get po --show-labels --namespace=ms99cs001
+
+Step 3 – Retrieve only app=v2 Pods
+oc get po -l app=ms99cs001-v2 --namespace=ms99cs001
+
+create with a version two and use same command 
+
+Step 4 – Remove the app label
+oc label po ms99cs001-nginx1 ms99cs001-nginx2 ms99cs001-nginx3 app- --namespace=ms99cs001
+
+
+clean up
+oc delete po ms99cs001-nginx1 ms99cs001-nginx2 ms99cs001-nginx3 --namespace=ms99cs001
