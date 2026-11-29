@@ -1,0 +1,170 @@
+Step 1. Create the first YAML file
+Create a file named pod1_nw.yaml.
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: testpod1
+  namespace: ms99cs001
+  labels:
+    app: testpod1
+spec:
+  containers:
+    - name: c02
+      image: registry.lab.elarisystems.com/default/nginx
+      ports:
+        - containerPort: 80
+
+
+Step 2. Create the second YAML file
+Create another file named pod2_nw.yaml.
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: testpod2
+  namespace: ms99cs001
+spec:
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app: testpod1
+          topologyKey: kubernetes.io/hostname
+  containers:
+    - name: c03
+      image: registry.lab.elarisystems.com/default/httpd
+      ports:
+        - containerPort: 80
+
+
+Step 3: Create the first Pod
+oc apply -f pod1_nw.yaml
+
+
+Step 4: Create the second Pod
+oc apply -f pod2_nw.yaml
+
+
+Step 5: Check both Pods
+oc get pods -n ms99cs001 -o wide
+
+
+Verify:
+- Both Pods show Running.
+- Both show 1/1.
+- Both have the same Node name.
+Example output:
+NAME       READY   STATUS    IP            NODE
+testpod1   1/1     Running   10.128.1.10   worker1
+testpod2   1/1     Running   10.128.1.11   worker1
+
+
+Example IP addresses and Node name only; your cluster will assign its own.
+Step 6: Get the IP address of testpod1
+oc get pod testpod1 -n ms99cs001 -o custom-columns=NAME:metadata.name,IP:status.podIP
+
+
+Step 7: Get the IP address of testpod2
+oc get pod testpod2 -n ms99cs001 -o custom-columns=NAME:metadata.name,IP:status.podIP
+
+
+Note down both IP addresses.
+
+Example:
+testpod1 = 10.128.1.10
+testpod2 = 10.128.1.11
+
+
+Step 8: Enter the first Pod
+oc exec -it testpod1 -c c02 -n ms99cs001 -- /bin/bash
+
+
+Inside the first Pod, execute:
+apt update
+
+
+Install curl:
+apt install curl
+
+
+Test the Nginx server:
+curl localhost:80
+
+
+Now communicate with the second Pod using its IP:
+curl SECOND_POD_IP:80
+
+
+Example:
+curl 10.128.1.11:80
+
+
+You should receive an HTTP response from Apache HTTPD.
+
+Exit:
+exit
+
+
+Step 9: Enter the second Pod
+oc exec -it testpod2 -c c03 -n ms99cs001 -- /bin/bash
+
+
+Inside the second Pod:
+apt update
+apt install curl
+
+
+Communicate with the first Pod:
+curl FIRST_POD_IP:80
+
+
+Example:
+curl 10.128.1.10:80
+
+
+You should receive an HTTP response from Nginx.
+
+Exit:
+exit
+
+
+Step 10: Delete both Pods
+oc delete pod testpod1 testpod2 -n ms99cs001
+
+
+Verify:
+oc get pods -n ms99cs001
+
+
+commands
+
+oc apply -f pod1_nw.yaml
+
+oc apply -f pod2_nw.yaml
+
+oc get pods -n ms99cs001 -o wide
+
+oc get pod testpod1 -n ms99cs001 -o custom-columns=NAME:metadata.name,IP:status.podIP
+
+oc get pod testpod2 -n ms99cs001 -o custom-columns=NAME:metadata.name,IP:status.podIP
+
+oc exec -it testpod1 -c c02 -n ms99cs001 -- /bin/bash
+
+apt update
+apt install curl
+curl localhost:80
+curl SECOND_POD_IP:80
+exit
+
+oc exec -it testpod2 -c c03 -n ms99cs001 -- /bin/bash
+
+apt update
+apt install curl
+curl FIRST_POD_IP:80
+exit
+
+oc delete pod testpod1 testpod2 -n ms99cs001
