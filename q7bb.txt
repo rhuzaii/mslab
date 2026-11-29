@@ -1,0 +1,93 @@
+Step 1: Create pod1_nw.yaml
+
+kind: Pod
+apiVersion: v1
+metadata:
+  name: testpod1
+spec:
+  containers:
+    - name: c02
+      image: registry.lab.elarisystems.com/default/nginx
+      ports:
+        - containerPort: 80
+
+
+
+Step 2: Create pod2_nw.yaml
+
+kind: Pod
+apiVersion: v1
+metadata:
+  name: testpod2
+spec:
+  containers:
+    - name: c03
+      image: registry.lab.elarisystems.com/default/httpd
+      ports:
+        - containerPort: 80
+
+
+
+Step 3: Create the first Pod
+oc apply --namespace ms99cs001 -f pod1_nw.yaml
+
+
+Step 4: Create the second Pod
+oc apply --namespace ms99cs001 -f pod2_nw.yaml
+
+
+Step 5: Check both Pods
+oc get pods --namespace ms99cs001 -o wide
+
+
+Step 6: Get the IP address of the first Pod
+oc get pod testpod1 --namespace ms99cs001 -o custom-columns=NAME:metadata.name,IP:status.podIP
+
+
+Step 7: Get the IP address of the second Pod
+oc get pod testpod2 --namespace ms99cs001 -o custom-columns=NAME:metadata.name,IP:status.podIP
+
+
+Note down both IP addresses.
+Step 8: Enter the first Pod
+oc exec --namespace ms99cs001 testpod1 -it -c c02 -- /bin/bash
+
+
+Execute inside the container:
+apt update
+apt install curl
+curl localhost:80
+curl SECOND_POD_IP:80
+
+
+Replace SECOND_POD_IP with the actual IP of testpod2.
+
+Exit:
+exit
+
+
+Step 9: Enter the second Pod
+oc exec --namespace ms99cs001 testpod2 -it -c c03 -- /bin/bash
+
+
+Execute inside the container:
+apt update
+apt install curl
+curl FIRST_POD_IP:80
+
+
+Replace FIRST_POD_IP with the actual IP of testpod1.
+
+Exit:
+exit
+
+
+Step 10: Delete both Pods
+oc delete pod testpod1 testpod2 --namespace ms99cs001
+
+
+Important
+- Use c02 for testpod1, not c00.
+- Use c03 for testpod2.
+- Replace ms99cs001 with your assigned namespace if different.
+- The two YAML files from pod7.odt do not guarantee same-node placement. Verify the Node column using oc get pods -o wide.
