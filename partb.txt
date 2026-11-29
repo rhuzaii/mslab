@@ -1,0 +1,121 @@
+1. Kubernetes fundamentals
+Concept	Brief explanation
+Kubernetes (K8s)	An open-source platform used to deploy, manage, and scale containerized applications.
+Cluster	A collection of machines managed by Kubernetes.
+Node	A physical or virtual machine inside a Kubernetes cluster.
+Control Plane	The components responsible for managing the cluster.
+Worker Node	A machine where application Pods run.
+Pod	The smallest deployable unit in Kubernetes. It contains one or more containers.
+Container	A running instance of a container image.
+Container Image	A packaged template containing an application and its dependencies.
+Namespace	A logical division used to organize and isolate Kubernetes resources.
+YAML Manifest	A configuration file describing the desired state of a Kubernetes resource.
+
+Important Control Plane components:
+- API Server: Accepts requests from Kubernetes clients.
+- Scheduler: Selects a Node for a Pod.
+- Controller Manager: Runs controllers that maintain the desired state.
+- etcd: Stores Kubernetes cluster data.
+- Kubelet: Agent on a Node that ensures assigned Pods are running.
+- Container Runtime: Software that runs containers, such as containerd or CRI-O.
+2. Deployment and replication – Question 1
+Concept	Brief explanation
+Deployment	Manages application Pods and their updates.
+ReplicaSet	Ensures the required number of identical Pods are running.
+Replicas	Number of Pod copies required.
+Selector	Identifies Pods based on labels.
+Pod Template	Blueprint used by a Deployment to create Pods.
+Self-healing	Kubernetes replaces failed or deleted Pods to maintain the desired state.
+
+Networking – Question 1, 6 and 7
+Concept	Brief explanation
+Service	Provides a stable network endpoint to access matching Pods.
+Route	OpenShift resource that exposes a Service externally using a hostname.
+Pod IP	IP address assigned to a Pod.
+Container Port	Port on which an application inside a container listens.
+localhost	Refers to the current network namespace, commonly 127.0.0.1.
+HTTP	Protocol used for communication between web clients and servers.
+Port 80	Standard HTTP port.
+curl	Command-line tool used to send HTTP requests.
+Network Namespace	Provides network interfaces, IP addresses, and port space to processes.
+
+Image updates – Question 2
+Concept	Brief explanation
+Image Update	Changing the container image used by a Deployment.
+Rolling Update	Gradually replacing old Pods with new Pods.
+Rollout	Process of deploying or updating an application version.
+Rollout Status	Shows whether an update has completed successfully.
+Rollback	Reverting to a previous Deployment version.
+Image Registry	A location where container images are stored and distributed.
+
+Labels and selectors – Question 3
+Concept	Brief explanation
+Label	A key-value pair attached to a resource.
+Label Key	The name of the label.
+Label Value	The value assigned to the label.
+Label Selector	Filters resources based on their labels.
+Label Removal	Removes a label without deleting the resource.
+
+Multi-container Pods – Question 6
+Concept	Brief explanation
+Multi-container Pod	A Pod containing multiple containers.
+Shared Network Namespace	Containers in the same Pod share network interfaces, IP address, and port space.
+HTTPD	Apache HTTP Server used to serve web pages.
+Nginx	A web server and reverse proxy.
+curl localhost:80	Sends an HTTP request to port 80 in the current Pod network namespace.
+Container Selection (-c)	Specifies which container to enter or inspect inside a multi-container Pod.
+
+Example:
+Pod: testpod
+  |
+  +--- Ubuntu (c00)
+  |
+  +--- HTTPD (c01)
+
+
+Enter Ubuntu:
+oc exec -it testpod -c c00 -- /bin/bash
+
+
+View Ubuntu logs:
+oc logs testpod -c c00
+
+
+Pod scheduling and affinity – Question 7
+Concept	Brief explanation
+Pod Scheduling	Selecting a suitable Node to run a Pod.
+Pod Affinity	A rule that schedules a Pod near other matching Pods.
+Node Affinity	A rule that schedules a Pod based on Node labels.
+Topology Key	Defines the topology domain used by affinity rules.
+kubernetes.io/hostname	Standard Node label identifying the Node hostname.
+Pod-to-Pod Communication	Communication between different Pods using their network addresses.
+
+Example affinity configuration:
+affinity:
+  podAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchLabels:
+            app: testpod1
+        topologyKey: kubernetes.io/hostname
+
+
+This requires the new Pod to be scheduled in the same hostname topology domain as a Pod matching app=testpod1.
+
+
+Important Kubernetes commands
+Command	Purpose
+oc get pods	List Pods
+oc get pods -o wide	Show Pod IP and Node details
+oc get deployments	List Deployments
+oc get services	List Services
+oc get routes	List OpenShift Routes
+oc get all	Display common resources
+oc describe pod NAME	Detailed Pod information
+oc logs NAME	Display container logs
+oc apply -f file.yaml	Create or update resources
+oc delete pod NAME	Delete a Pod
+oc exec -it NAME -- /bin/bash	Enter a container shell
+oc scale deployment NAME --replicas=3	Scale a Deployment
+oc expose deployment NAME --port=80	Create a Service
+oc expose service NAME	Create an OpenShift Route
