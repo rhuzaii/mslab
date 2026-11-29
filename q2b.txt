@@ -1,0 +1,53 @@
+dep.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms99cs001-nginx-deployment
+  namespace: ms99cs001
+  labels:
+    app: ms99cs001-nginx
+
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ms99cs001-nginx
+
+  template:
+    metadata:
+      labels:
+        app: ms99cs001-nginx
+
+    spec:
+      containers:
+        - name: nginx
+          image: registry.lab.elarisystems.com/default/nginx
+          ports:
+            - containerPort: 80
+
+apply 
+
+Update the image using oc set image
+oc set image deployment/ms99cs001-nginx-deployment nginx=registry.lab.elarisystems.com/default/httpd --namespace=ms99cs001
+
+Check the rollout status
+oc rollout status deployment/ms99cs001-nginx-deployment --namespace=ms99cs001
+
+Verify the updated image
+oc describe deploy ms99cs001-nginx-deployment --namespace=ms99cs001 | grep Image
+
+curl http://ms99cs001-nginx-route-ms99cs001.apps.lab.elarisystems.com
+
+
+# 1. Update Nginx image to Apache HTTP Server
+oc set image deployment/ms99cs001-nginx-deployment nginx=registry.lab.elarisystems.com/default/httpd --namespace=ms99cs001
+
+# 2. Check rollout status
+oc rollout status deployment/ms99cs001-nginx-deployment --namespace=ms99cs001
+
+# 3. Verify the updated image
+oc describe deploy ms99cs001-nginx-deployment --namespace=ms99cs001 | grep Image
+
+# 4. Verify the application response
+curl http://ms99cs001-nginx-route-ms99cs001.apps.lab.elarisystems.com
